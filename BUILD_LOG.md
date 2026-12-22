@@ -6,3 +6,10 @@
 **Learned:** Provider caching and batch rules vary wildly—Anthropic charges a 1.25× write surcharge on 5-minute TTL caches and stacks 50% batch on top, whereas Groq on-demand endpoints have neither caching nor 24h batch modeled.
 **Stuck on:** DeepSeek retired `deepseek-chat` and `deepseek-reasoner` in favor of `deepseek-v4-pro` and `deepseek-flash` with peak/off-peak windows; decided to model both peak and off-peak Flash variants explicitly so nightly batch-like jobs show real off-peak savings.
 **Tomorrow:** Build the deterministic cost engine (`src/lib/cost-engine.ts`) with strict sequential lever ordering and write unit tests proving zero double-counting.
+
+## Day 2 — 2026-12-22
+**Hours worked:** 4.5
+**Shipped today:** Implemented `src/lib/cost-engine.ts` (current cost, quality-tier model downgrade, prompt caching, 24h batch pricing, complexity routing, and Meterline flat 20% committed discount) and `tests/cost-engine.test.ts` (5 unit tests including exact dollar-conservation proof). Documented all sources in `PRICING_SOURCES.md` and `MODEL_TIERS.md`.
+**Learned:** Evaluating prompt caching on the *current* frontier model before downgrading creates massive phantom savings. Applying levers strictly in order (`downgrade → caching → batch → routing → committed`) guarantees `final + all levers === baseline`.
+**Stuck on:** Deciding whether routing should apply to `cheapest_that_works` workloads. Resolved by disabling routing when the recommended model is already in the `smallest` class.
+**Tomorrow:** Build the Groq plain-English intake endpoint (`/api/intake`), Zod schema validation, and intake schema tests.
