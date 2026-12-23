@@ -13,3 +13,10 @@
 **Learned:** Evaluating prompt caching on the *current* frontier model before downgrading creates massive phantom savings. Applying levers strictly in order (`downgrade → caching → batch → routing → committed`) guarantees `final + all levers === baseline`.
 **Stuck on:** Deciding whether routing should apply to `cheapest_that_works` workloads. Resolved by disabling routing when the recommended model is already in the `smallest` class.
 **Tomorrow:** Build the Groq plain-English intake endpoint (`/api/intake`), Zod schema validation, and intake schema tests.
+
+## Day 3 — 2026-12-23
+**Hours worked:** 4.0
+**Shipped today:** Built `src/lib/intake-prompt.ts`, `src/lib/intake-schema.ts`, `src/app/api/intake/route.ts` (with 8s timeout, 1,500-char limit, IP rate limit, and `<$5/day` hard spend cap), and 3 Zod validation tests in `tests/intake-schema.test.ts`. Documented prompt iterations in `PROMPTS.md`.
+**Learned:** LLMs will happily return `0` or `null` for token counts if the user omits them unless task-specific defaults and an explicit `inferredFields` array are required in the system prompt.
+**Stuck on:** Ensuring unknown legacy model names (e.g., `"GPT-4-class"`) don't break downstream cost math. Fixed with a deterministic fallback to the provider's flagship + `inferredFields` tagging.
+**Tomorrow:** Build the interactive multi-line workload form (`localStorage` persistence), results dashboard, and shareable `/r/[id]` + dynamic OG image route.
