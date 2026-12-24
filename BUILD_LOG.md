@@ -20,3 +20,10 @@
 **Learned:** LLMs will happily return `0` or `null` for token counts if the user omits them unless task-specific defaults and an explicit `inferredFields` array are required in the system prompt.
 **Stuck on:** Ensuring unknown legacy model names (e.g., `"GPT-4-class"`) don't break downstream cost math. Fixed with a deterministic fallback to the provider's flagship + `inferredFields` tagging.
 **Tomorrow:** Build the interactive multi-line workload form (`localStorage` persistence), results dashboard, and shareable `/r/[id]` + dynamic OG image route.
+
+## Day 4 — 2026-12-24
+**Hours worked:** 5.0
+**Shipped today:** Built `src/components/OptimizerClient.tsx`, `src/components/ResultsView.tsx`, `src/app/page.tsx`, `src/app/r/[id]/page.tsx`, and `src/app/r/[id]/opengraph-image.tsx`. Added `>$1,000/mo` Meterline CTA, `<$50/mo` honest lean-stack banner + price-drop alert option, and CSS lever contribution bars.
+**Learned:** Keeping the calculator 100% client-side deterministic after intake means zero server round-trips when users tweak token counts or quality requirements.
+**Stuck on:** Avoiding React hydration mismatches when loading saved workloads from `localStorage`. Fixed with a `hydrated` guard in `useEffect`.
+**Tomorrow:** Wire up lead capture (`/api/leads`) with Supabase + Resend, configure GitHub Actions CI, and complete engineering + entrepreneurial documentation.
