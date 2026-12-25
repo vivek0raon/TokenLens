@@ -27,3 +27,17 @@
 **Learned:** Keeping the calculator 100% client-side deterministic after intake means zero server round-trips when users tweak token counts or quality requirements.
 **Stuck on:** Avoiding React hydration mismatches when loading saved workloads from `localStorage`. Fixed with a `hydrated` guard in `useEffect`.
 **Tomorrow:** Wire up lead capture (`/api/leads`) with Supabase + Resend, configure GitHub Actions CI, and complete engineering + entrepreneurial documentation.
+
+## Day 5 — 2026-12-25
+**Hours worked:** 4.5
+**Shipped today:** Implemented `src/lib/reports-store.ts`, `src/app/api/leads/route.ts`, `supabase/schema.sql`, `.github/workflows/ci.yml`, and all engineering/entrepreneurial docs (`README.md`, `ARCHITECTURE.md`, `RETRO.md`, `TESTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `LANDING_COPY.md`). Verified `npm run lint`, `npm run typecheck`, `npm test` (8/8 green), and `npm run build`.
+**Learned:** Re-running `optimizeWorkload` inside `POST /api/leads` prevents client-side tampering from inflating savings figures on public `/r/[id]` URLs or OG cards.
+**Stuck on:** Need to provision live Vercel + Supabase + Resend env vars, capture 3 screenshots + demo video, run mobile Lighthouse, and complete the 3 real customer conversations.
+**Tomorrow:** Deploy to Vercel, run Lighthouse mobile audit (target Perf ≥85, A11y ≥90, BP ≥90), record demo video + screenshots, and log 3 real customer conversations in `CUSTOMER_CONVERSATIONS.md`.
+
+## Day 6 — 2026-12-26
+**Hours worked:** 0 (Planned: Deploy, Lighthouse, Screenshots, Customer Conversations)
+**Shipped today:** TODO — Deploy to Vercel, add live URL & 3 screenshots to `README.md`, and complete `CUSTOMER_CONVERSATIONS.md`.
+**Learned:** TODO
+**Stuck on:** TODO
+**Tomorrow:** Submit final repository and live URL.
