@@ -55,37 +55,37 @@ export default async function PublicReportPage({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+    <div className="min-h-screen bg-zinc-50 text-zinc-950">
+      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/90 backdrop-blur-xs">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-950 text-xs font-bold tracking-tight text-emerald-400">
               TL
             </div>
-            <span className="text-base font-bold tracking-tight text-slate-900">
+            <span className="text-sm font-semibold tracking-tight text-zinc-950">
               TokenLens by Meterline
             </span>
           </Link>
           <Link
             href="/"
-            className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
           >
             Run Your Own Workload
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/80 pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
               Public Cost Optimization Report · ID {report.id}
             </p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950">
               LLM Workload Savings Breakdown
             </h1>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-zinc-500">
             Generated {new Date(report.createdAt).toLocaleDateString("en-US")} ·
             Email &amp; company stripped
           </p>
@@ -97,16 +97,16 @@ export default async function PublicReportPage({
           isPublicReport
         />
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
-          <h2 className="text-base font-semibold text-slate-900">
+        <div className="rounded-2xl border border-zinc-200/90 bg-white p-6 text-center shadow-2xs">
+          <h2 className="text-base font-semibold text-zinc-950">
             Want to check your own LLM API bill?
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-zinc-600">
             Takes 30 seconds. No login required.
           </p>
           <Link
             href="/"
-            className="mt-4 inline-flex items-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+            className="mt-4 inline-flex items-center rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
           >
             Optimize My Workload
           </Link>

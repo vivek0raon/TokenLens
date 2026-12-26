@@ -254,66 +254,79 @@ export function OptimizerClient() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-zinc-50 text-zinc-950">
       {/* Top Nav */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/90 backdrop-blur-xs">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-950 text-xs font-bold tracking-tight text-emerald-400">
               TL
             </div>
-            <div>
-              <span className="text-base font-bold tracking-tight text-slate-900">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold tracking-tight text-zinc-950">
                 TokenLens
               </span>
-              <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+              <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600">
                 by Meterline
               </span>
             </div>
           </div>
-          <a
-            href="#faq"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Methodology &amp; FAQ
-          </a>
+          <nav className="flex items-center gap-4 text-xs font-medium text-zinc-600">
+            <a href="#workloads" className="hover:text-zinc-950">
+              Workloads
+            </a>
+            {summary && (
+              <a href="#results-section" className="hover:text-zinc-950">
+                Results
+              </a>
+            )}
+            <a href="#faq" className="hover:text-zinc-950">
+              FAQ
+            </a>
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
         {/* Hero */}
-        <section className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            18 models · 6 providers · 100% deterministic math
+        <section className="flex flex-col justify-between gap-4 border-b border-zinc-200/80 pb-6 sm:flex-row sm:items-end">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              18 models · 6 providers · 100% deterministic math
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
+              Stop paying frontier prices for every LLM call.
+            </h1>
+            <p className="max-w-2xl text-sm text-zinc-600">
+              Describe your workload in plain English or edit the ledger below.
+              Get an instant breakdown of model downgrades, prompt caching,
+              batch pricing, and routing savings—no login required.
+            </p>
           </div>
-          <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Stop paying frontier prices for every LLM call.
-          </h1>
-          <p className="max-w-2xl text-base text-slate-600">
-            Describe your workload in plain English or fill the form below. Get
-            an instant, verifiable breakdown of model downgrades, prompt
-            caching, batch pricing, and routing savings—no login required.
-          </p>
+          <div className="flex shrink-0 items-center gap-2 text-xs text-zinc-500">
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+            Pricing verified 2026-12-25
+          </div>
         </section>
 
         {/* Feature 2: Plain-English Intake */}
         <section
           aria-label="Plain-English AI Intake"
-          className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+          className="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs"
         >
           <div className="flex items-center gap-2">
-            <Wand2 className="h-5 w-5 text-slate-800" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-slate-900">
+            <Wand2 className="h-4 w-4 text-zinc-800" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-zinc-950">
               Option A: Describe your workload in plain English
             </h2>
           </div>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-xs text-zinc-600">
             Our AI parser extracts structured fields for you to review and edit
             before any cost math runs.
           </p>
 
-          <form onSubmit={handlePlainEnglishExtract} className="mt-4 space-y-3">
+          <form onSubmit={handlePlainEnglishExtract} className="mt-3.5 space-y-3">
             <label htmlFor="intake-textarea" className="sr-only">
               Describe your LLM workload
             </label>
@@ -324,7 +337,7 @@ export function OptimizerClient() {
               value={intakeText}
               onChange={(e) => setIntakeText(e.target.value)}
               placeholder='e.g. "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900/10"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-zinc-900/10"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap gap-2">
@@ -333,20 +346,20 @@ export function OptimizerClient() {
                     key={i}
                     type="button"
                     onClick={() => setIntakeText(ex)}
-                    className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100"
                   >
                     Try example {i + 1}
                   </button>
                 ))}
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-zinc-400 tabular-nums">
                   {intakeText.length}/1500
                 </span>
                 <button
                   type="submit"
                   disabled={intakeLoading || intakeText.trim().length < 10}
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {intakeLoading ? "Extracting..." : "Parse Workload"}
                 </button>
@@ -383,8 +396,9 @@ export function OptimizerClient() {
 
         {/* Feature 1: Multi-line Workload Editor */}
         <section
+          id="workloads"
           aria-label="Workload Configuration"
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+          className="space-y-4 rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
