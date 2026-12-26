@@ -36,8 +36,8 @@
 **Tomorrow:** Deploy to Vercel, run Lighthouse mobile audit (target Perf ≥85, A11y ≥90, BP ≥90), record demo video + screenshots, and log 3 real customer conversations in `CUSTOMER_CONVERSATIONS.md`.
 
 ## Day 6 — 2026-12-26
-**Hours worked:** 0 (Planned: Deploy, Lighthouse, Screenshots, Customer Conversations)
-**Shipped today:** TODO — Deploy to Vercel, add live URL & 3 screenshots to `README.md`, and complete `CUSTOMER_CONVERSATIONS.md`.
-**Learned:** TODO
-**Stuck on:** TODO
-**Tomorrow:** Submit final repository and live URL.
+**Hours worked:** 1.5
+**Shipped today:** Added `src/app/icon.tsx` (`32x32` PNG favicon via `next/og`) to prevent `/favicon.ico` 404s in Lighthouse Best Practices, ran full `lint` + `typecheck` + `test` (8/8) + `next build`, and ran end-to-end production route smoke tests (`/`, `/icon`, `/api/intake`, `/api/leads`, `/r/[id]`, `/r/[id]/opengraph-image`). Fixed a Satori runtime crash in `src/app/r/[id]/opengraph-image.tsx` where multiple JSX text/expression children inside a `<div>` lacked `display: "flex"` / single-string interpolation.
+**Learned:** `next build` alone does not catch Satori's runtime `display: flex` child-node constraint in `ImageResponse`—only hitting `/r/[id]/opengraph-image` against a running production server caught it.
+**Stuck on:** Live deployment URL, 3 screenshots/demo video in `README.md`, and 3 real customer interviews in `CUSTOMER_CONVERSATIONS.md` still need manual completion with live Vercel/Supabase/Resend keys and real user calls.
+**Tomorrow:** Finalize Vercel + Supabase deployment, record screenshots/demo, and complete the 3 real customer conversations before submission.
