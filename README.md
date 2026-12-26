@@ -5,6 +5,8 @@ TokenLens is a free, zero-login web app that helps engineering leads and founder
 - **Live Deployed URL:** https://tokenlens-gray.vercel.app
 - **Demo Video:** [TokenLens Demo Video](https://www.youtube.com/watch?v=rSEUy0QNmqs)
 
+[![Watch the TokenLens Demo](https://img.youtube.com/vi/rSEUy0QNmqs/maxresdefault.jpg)](https://www.youtube.com/watch?v=rSEUy0QNmqs)
+
 ## Screenshots
 
 ### 1. Plain-English AI Intake & Workload Editor
