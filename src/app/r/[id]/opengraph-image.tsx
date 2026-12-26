@@ -81,8 +81,15 @@ export default async function OpenGraphImage({
           >
             {annual}
           </div>
-          <div style={{ fontSize: "28px", color: "#cbd5e1", marginTop: "8px" }}>
-            {current} current → {optimised} optimised ({pct} reduction)
+          <div
+            style={{
+              display: "flex",
+              fontSize: "28px",
+              color: "#cbd5e1",
+              marginTop: "8px",
+            }}
+          >
+            {`${current} current → ${optimised} optimised (${pct} reduction)`}
           </div>
         </div>
 
