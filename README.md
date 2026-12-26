@@ -2,14 +2,19 @@
 
 TokenLens is a free, zero-login web app that helps engineering leads and founders at AI-enabled startups audit their LLM API spend across 18 models and 6 providers in 30 seconds. Describe your workload in plain English or enter your volumes manually to see exact, deterministic savings from model downgrades, prompt caching, batch pricing, complexity routing, and Meterline's 20% committed capacity discount.
 
-- **Live Deployed URL:** `TODO: Add Vercel URL after deployment`
-- **Demo Video:** `TODO: Add Loom / MP4 link after recording`
+- **Live Deployed URL:** https://tokenlens-gray.vercel.app
+- **Demo Video:** [1080p Walkthrough Recording (`docs/demo/tokenlens-demo-1080p.mp4`)](docs/demo/tokenlens-demo-1080p.mp4)
 
 ## Screenshots
 
-- `TODO: Add screenshot 1 — Workload Intake & Editor (docs/screenshots/intake.png)`
-- `TODO: Add screenshot 2 — Results & Lever Breakdown (docs/screenshots/results.png)`
-- `TODO: Add screenshot 3 — Public Shareable Report /r/[id] & OG Card (docs/screenshots/share.png)`
+### 1. Plain-English AI Intake & Workload Editor
+![Workload Intake and Editor](docs/screenshots/intake.png)
+
+### 2. Results Dashboard, Segmented Lever Meters & Top-3 Alternatives
+![Results and Lever Breakdown](docs/screenshots/results.png)
+
+### 3. Public Shareable Report (`/r/[id]`, PII-Stripped)
+![Public Shareable Report](docs/screenshots/share.png)
 
 ## Quick Start
 
