@@ -37,7 +37,7 @@
 
 ## Day 6 — 2026-12-26
 **Hours worked:** 1.5
-**Shipped today:** Added `src/app/icon.tsx` (`32x32` PNG favicon via `next/og`) to prevent `/favicon.ico` 404s in Lighthouse Best Practices, ran full `lint` + `typecheck` + `test` (8/8) + `next build`, and ran end-to-end production route smoke tests (`/`, `/icon`, `/api/intake`, `/api/leads`, `/r/[id]`, `/r/[id]/opengraph-image`). Fixed a Satori runtime crash in `src/app/r/[id]/opengraph-image.tsx` where multiple JSX text/expression children inside a `<div>` lacked `display: "flex"` / single-string interpolation.
+**Shipped today:** Added `src/app/icon.tsx` (`32x32` PNG favicon via `next/og`), fixed a Satori runtime crash in `src/app/r/[id]/opengraph-image.tsx`, deployed to Vercel (`https://tokenlens-os8g.vercel.app`), and updated `/api/intake` from retired `llama-3.3-70b-versatile` to `openai/gpt-oss-120b` (with 404 fallback chain) after catching a live 404 on Groq in Vercel logs.
 **Learned:** `next build` alone does not catch Satori's runtime `display: flex` child-node constraint in `ImageResponse`—only hitting `/r/[id]/opengraph-image` against a running production server caught it.
 **Stuck on:** Live deployment URL, 3 screenshots/demo video in `README.md`, and 3 real customer interviews in `CUSTOMER_CONVERSATIONS.md` still need manual completion with live Vercel/Supabase/Resend keys and real user calls.
 **Tomorrow:** Finalize Vercel + Supabase deployment, record screenshots/demo, and complete the 3 real customer conversations before submission.

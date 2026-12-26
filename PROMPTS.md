@@ -4,7 +4,7 @@ TokenLens uses an LLM in **exactly one place**: `POST /api/intake` (`src/app/api
 
 ## Model & Parameters
 
-- **Provider / Model:** Groq `llama-3.3-70b-versatile`
+- **Provider / Model:** Groq `openai/gpt-oss-120b` (with automatic 404 fallback to `openai/gpt-oss-20b` and `qwen/qwen3.6-27b` after `llama-3.3-70b-versatile` deprecation)
 - **Temperature:** `0.1`
 - **Max Tokens:** `900`
 - **Response Format:** `json_object`

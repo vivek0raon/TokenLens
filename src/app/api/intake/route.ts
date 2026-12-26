@@ -9,7 +9,13 @@ import {
   recordLlmSpend,
 } from "@/lib/rate-limit";
 
-// Groq Llama 3.3 70B Versatile pricing ($0.59 / 1M input, $0.79 / 1M output)
+// Groq intake models (primary + fallback if a model ID is deprecated)
+const GROQ_INTAKE_MODELS = [
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "qwen/qwen3.6-27b",
+];
+// Conservative upper-bound token pricing ($0.59 / 1M input, $0.79 / 1M output) for spend cap tracking
 const GROQ_INPUT_PER_1M = 0.59;
 const GROQ_OUTPUT_PER_1M = 0.79;
 const GROQ_TIMEOUT_MS = 8000;
@@ -90,34 +96,41 @@ export async function POST(request: Request) {
   const timer = setTimeout(() => controller.abort(), GROQ_TIMEOUT_MS);
 
   try {
-    const groqRes = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          temperature: 0.1,
-          max_tokens: 900,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: INTAKE_SYSTEM_PROMPT },
-            { role: "user", content: description },
-          ],
-        }),
+    let groqRes: Response | null = null;
+    for (const model of GROQ_INTAKE_MODELS) {
+      groqRes = await fetch(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model,
+            temperature: 0.1,
+            max_tokens: 900,
+            response_format: { type: "json_object" },
+            messages: [
+              { role: "system", content: INTAKE_SYSTEM_PROMPT },
+              { role: "user", content: description },
+            ],
+          }),
+        }
+      );
+
+      if (groqRes.status !== 404) {
+        break;
       }
-    );
+    }
 
     clearTimeout(timer);
 
-    if (!groqRes.ok) {
+    if (!groqRes || !groqRes.ok) {
       return NextResponse.json(
         {
-          error: `AI intake provider returned ${groqRes.status}. Falling back to manual form.`,
+          error: `AI intake provider returned ${groqRes?.status ?? 502}. Falling back to manual form.`,
           fallback: true,
         },
         { status: 502 }
