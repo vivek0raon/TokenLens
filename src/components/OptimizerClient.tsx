@@ -122,8 +122,9 @@ export function OptimizerClient() {
   const [savedReportUrl, setSavedReportUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // FAQ accordion state
+  // FAQ accordion & Demo video facade state
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [showDemoPlayer, setShowDemoPlayer] = useState(false);
 
   useEffect(() => {
     try {
@@ -401,7 +402,7 @@ export function OptimizerClient() {
                 ))}
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-xs text-zinc-400 tabular-nums dark:text-zinc-500">
+                <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
                   {intakeText.length}/1500
                 </span>
                 <button
@@ -957,14 +958,34 @@ export function OptimizerClient() {
             </a>
           </div>
           <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 dark:border-zinc-800">
-            <iframe
-              className="h-full w-full"
-              src="https://www.youtube.com/embed/rSEUy0QNmqs"
-              title="TokenLens by Meterline — Product Demo"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+            {showDemoPlayer ? (
+              <iframe
+                className="h-full w-full"
+                src="https://www.youtube.com/embed/rSEUy0QNmqs?autoplay=1"
+                title="TokenLens by Meterline — Product Demo"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowDemoPlayer(true)}
+                aria-label="Play 90-second TokenLens demo video"
+                className="group relative flex h-full w-full items-center justify-center overflow-hidden bg-zinc-950"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://img.youtube.com/vi/rSEUy0QNmqs/maxresdefault.jpg"
+                  alt="TokenLens 90-second walkthrough thumbnail"
+                  className="h-full w-full object-cover opacity-85 transition duration-300 group-hover:scale-[1.01] group-hover:opacity-100"
+                  loading="lazy"
+                />
+                <span className="absolute inline-flex items-center gap-2 rounded-full bg-zinc-950/90 px-5 py-3 text-sm font-semibold text-white shadow-lg ring-1 ring-white/20 transition group-hover:bg-emerald-600">
+                  <PlayCircle className="h-5 w-5" aria-hidden="true" />
+                  Play Demo Video
+                </span>
+              </button>
+            )}
           </div>
         </section>
 
