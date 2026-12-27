@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import {
   AlertCircle,
   Check,
+  ChevronDown,
   Copy,
   ExternalLink,
+  PlayCircle,
   Plus,
   Sparkles,
   Trash2,
@@ -26,6 +28,7 @@ import type {
   WorkloadLine,
 } from "@/lib/types";
 import { ResultsView } from "./ResultsView";
+import { ThemeToggle } from "./ThemeToggle";
 
 const STORAGE_KEY = "tokenlens_workload_v1";
 
@@ -63,10 +66,33 @@ const EXAMPLE_PROMPTS = [
   "Coding assistant on Claude Opus with 15k requests/mo (~3k input, 800 output tokens) plus a RAG search pipeline on Gemini 2.5 Pro doing 120k queries/mo.",
 ];
 
+const FAQ_ITEMS = [
+  {
+    q: "Is my data stored?",
+    a: "Your workload form stays in your browser's localStorage. We only store a report in Supabase if you explicitly submit your email to generate a shareable link—and public /r/[id] URLs strip your email and company name.",
+  },
+  {
+    q: "How accurate is this?",
+    a: "All cost math is 100% deterministic using published per-token list prices (verified 2026-12-25), real cache-hit and batch multipliers, and sequential non-overlapping levers verified in our automated test suite.",
+  },
+  {
+    q: "Where is AI used in TokenLens?",
+    a: "Only in the optional plain-English parser (Groq) to turn prose into form fields. Every inferred field is marked with an 'AI inferred' badge for your review, and you can use the manual form with AI completely off.",
+  },
+  {
+    q: "Why doesn't TokenLens stack caching savings on my old model?",
+    a: "Because caching savings on a model you just replaced aren't real savings. We apply model downgrades first, then calculate caching, batching, routing, and Meterline's 20% committed discount on the remaining spend.",
+  },
+  {
+    q: "What if my setup is already optimized?",
+    a: "If your savings are under $50/month, TokenLens tells you honestly instead of inventing savings, and lets you opt into price-drop alerts for your current stack.",
+  },
+];
+
 function InferredBadge({ show }: { show: boolean }) {
   if (!show) return null;
   return (
-    <span className="ml-1.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+    <span className="ml-1.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900 dark:bg-amber-950/70 dark:text-amber-300">
       AI inferred
     </span>
   );
@@ -95,6 +121,9 @@ export function OptimizerClient() {
   const [leadError, setLeadError] = useState<string | null>(null);
   const [savedReportUrl, setSavedReportUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // FAQ accordion state
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
     try {
@@ -254,57 +283,73 @@ export function OptimizerClient() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-950">
+    <div className="min-h-screen bg-zinc-50 text-zinc-950 transition-colors duration-200 dark:bg-zinc-950 dark:text-zinc-50">
       {/* Top Nav */}
-      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/90 backdrop-blur-xs">
+      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/90 backdrop-blur-xs dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-950 text-xs font-bold tracking-tight text-emerald-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-950 text-xs font-bold tracking-tight text-emerald-400 dark:bg-emerald-500 dark:text-zinc-950">
               TL
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold tracking-tight text-zinc-950">
+              <span className="text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
                 TokenLens
               </span>
-              <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600">
+              <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
                 by Meterline
               </span>
             </div>
           </div>
-          <nav className="flex items-center gap-4 text-xs font-medium text-zinc-600">
-            <a href="#workloads" className="hover:text-zinc-950">
+          <nav className="flex items-center gap-4 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <a
+              href="#workloads"
+              className="hover:text-zinc-950 dark:hover:text-zinc-50"
+            >
               Workloads
             </a>
             {summary && (
-              <a href="#results-section" className="hover:text-zinc-950">
+              <a
+                href="#results-section"
+                className="hover:text-zinc-950 dark:hover:text-zinc-50"
+              >
                 Results
               </a>
             )}
-            <a href="#faq" className="hover:text-zinc-950">
+            <a
+              href="#demo-video"
+              className="hidden hover:text-zinc-950 dark:hover:text-zinc-50 sm:inline"
+            >
+              Demo
+            </a>
+            <a
+              href="#faq"
+              className="hover:text-zinc-950 dark:hover:text-zinc-50"
+            >
               FAQ
             </a>
+            <ThemeToggle />
           </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
         {/* Hero */}
-        <section className="flex flex-col justify-between gap-4 border-b border-zinc-200/80 pb-6 sm:flex-row sm:items-end">
+        <section className="animate-fade-in-up flex flex-col justify-between gap-4 border-b border-zinc-200/80 pb-6 dark:border-zinc-800 sm:flex-row sm:items-end">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               18 models · 6 providers · 100% deterministic math
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-3xl">
               Stop paying frontier prices for every LLM call.
             </h1>
-            <p className="max-w-2xl text-sm text-zinc-600">
+            <p className="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
               Describe your workload in plain English or edit the ledger below.
               Get an instant breakdown of model downgrades, prompt caching,
               batch pricing, and routing savings—no login required.
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2 text-xs text-zinc-500">
+          <div className="flex shrink-0 items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
             Pricing verified 2026-12-25
           </div>
@@ -313,15 +358,18 @@ export function OptimizerClient() {
         {/* Feature 2: Plain-English Intake */}
         <section
           aria-label="Plain-English AI Intake"
-          className="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs"
+          className="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
         >
           <div className="flex items-center gap-2">
-            <Wand2 className="h-4 w-4 text-zinc-800" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-zinc-950">
+            <Wand2
+              className="h-4 w-4 text-zinc-800 dark:text-zinc-200"
+              aria-hidden="true"
+            />
+            <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
               Option A: Describe your workload in plain English
             </h2>
           </div>
-          <p className="mt-1 text-xs text-zinc-600">
+          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
             Our AI parser extracts structured fields for you to review and edit
             before any cost math runs.
           </p>
@@ -337,7 +385,7 @@ export function OptimizerClient() {
               value={intakeText}
               onChange={(e) => setIntakeText(e.target.value)}
               placeholder='e.g. "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-zinc-900/10"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:border-emerald-500 dark:focus:bg-zinc-950"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap gap-2">
@@ -346,20 +394,20 @@ export function OptimizerClient() {
                     key={i}
                     type="button"
                     onClick={() => setIntakeText(ex)}
-                    className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100"
+                    className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                   >
                     Try example {i + 1}
                   </button>
                 ))}
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-xs text-zinc-400 tabular-nums">
+                <span className="text-xs text-zinc-400 tabular-nums dark:text-zinc-500">
                   {intakeText.length}/1500
                 </span>
                 <button
                   type="submit"
                   disabled={intakeLoading || intakeText.trim().length < 10}
-                  className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
                 >
                   {intakeLoading ? "Extracting..." : "Parse Workload"}
                 </button>
@@ -370,10 +418,10 @@ export function OptimizerClient() {
           {intakeError && (
             <div
               role="alert"
-              className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-950"
+              className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200"
             >
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
                 aria-hidden="true"
               />
               <span>{intakeError}</span>
@@ -383,10 +431,10 @@ export function OptimizerClient() {
           {intakeNotice && (
             <div
               role="status"
-              className="mt-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-950"
+              className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-950 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200"
             >
               <Check
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
                 aria-hidden="true"
               />
               <span>{intakeNotice}</span>
@@ -398,14 +446,14 @@ export function OptimizerClient() {
         <section
           id="workloads"
           aria-label="Workload Configuration"
-          className="space-y-4 rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs"
+          className="scroll-mt-20 space-y-4 rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
                 Workload Lines ({lines.length})
               </h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">
                 Review or edit each workload line below. Saved automatically in
                 your browser.
               </p>
@@ -413,14 +461,14 @@ export function OptimizerClient() {
             <button
               type="button"
               onClick={addLine}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add Workload Line
             </button>
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-4">
             {lines.map((line, idx) => {
               const inferred = new Set(line.inferredFields ?? []);
               const providerModels = getModelsByProvider(line.provider);
@@ -428,7 +476,7 @@ export function OptimizerClient() {
               return (
                 <div
                   key={line.id}
-                  className="rounded-lg border border-slate-200 bg-slate-50/70 p-4"
+                  className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
                 >
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <input
@@ -438,14 +486,14 @@ export function OptimizerClient() {
                       onChange={(e) =>
                         updateLine(idx, { label: e.target.value })
                       }
-                      className="w-full max-w-xs rounded border border-slate-300 bg-white px-2.5 py-1 text-sm font-semibold text-slate-900"
+                      className="w-full max-w-xs rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-sm font-semibold text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                     />
                     {lines.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeLine(idx)}
                         aria-label={`Remove ${line.label}`}
-                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Remove
@@ -457,7 +505,7 @@ export function OptimizerClient() {
                     <div>
                       <label
                         htmlFor={`provider-${idx}`}
-                        className="block text-xs font-medium text-slate-700"
+                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         Provider
                         <InferredBadge show={inferred.has("provider")} />
@@ -470,7 +518,7 @@ export function OptimizerClient() {
                             provider: e.target.value as ProviderId,
                           })
                         }
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                        className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                       >
                         {(Object.keys(PROVIDER_LABELS) as ProviderId[]).map(
                           (pid) => (
@@ -485,7 +533,7 @@ export function OptimizerClient() {
                     <div>
                       <label
                         htmlFor={`model-${idx}`}
-                        className="block text-xs font-medium text-slate-700"
+                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         Current Model
                         <InferredBadge show={inferred.has("modelId")} />
@@ -496,7 +544,7 @@ export function OptimizerClient() {
                         onChange={(e) =>
                           updateLine(idx, { modelId: e.target.value })
                         }
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                        className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                       >
                         {providerModels.map((m) => (
                           <option key={m.id} value={m.id}>
@@ -509,7 +557,7 @@ export function OptimizerClient() {
                     <div>
                       <label
                         htmlFor={`task-${idx}`}
-                        className="block text-xs font-medium text-slate-700"
+                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         Task Type
                         <InferredBadge show={inferred.has("taskType")} />
@@ -522,7 +570,7 @@ export function OptimizerClient() {
                             taskType: e.target.value as TaskType,
                           })
                         }
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                        className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                       >
                         {(Object.keys(TASK_TYPE_LABELS) as TaskType[]).map(
                           (t) => (
@@ -537,7 +585,7 @@ export function OptimizerClient() {
                     <div>
                       <label
                         htmlFor={`quality-${idx}`}
-                        className="block text-xs font-medium text-slate-700"
+                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         Quality Requirement
                         <InferredBadge
@@ -553,7 +601,7 @@ export function OptimizerClient() {
                               .value as QualityRequirement,
                           })
                         }
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                        className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                       >
                         <option value="must_stay_frontier">
                           Must stay frontier
@@ -568,7 +616,7 @@ export function OptimizerClient() {
                     <div>
                       <label
                         htmlFor={`req-${idx}`}
-                        className="block text-xs font-medium text-slate-700"
+                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         Requests / Month
                         <InferredBadge
@@ -588,14 +636,14 @@ export function OptimizerClient() {
                             ),
                           })
                         }
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                        className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor={`in-${idx}`}
-                        className="block text-xs font-medium text-slate-700"
+                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         Avg Input Tokens
                         <InferredBadge show={inferred.has("avgInputTokens")} />
@@ -613,14 +661,14 @@ export function OptimizerClient() {
                             ),
                           })
                         }
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                        className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor={`out-${idx}`}
-                        className="block text-xs font-medium text-slate-700"
+                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         Avg Output Tokens
                         <InferredBadge show={inferred.has("avgOutputTokens")} />
@@ -638,7 +686,7 @@ export function OptimizerClient() {
                             ),
                           })
                         }
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                        className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                       />
                     </div>
 
@@ -646,7 +694,7 @@ export function OptimizerClient() {
                       <div>
                         <label
                           htmlFor={`prefix-${idx}`}
-                          className="block text-xs font-medium text-slate-700"
+                          className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                         >
                           Prefix %
                           <InferredBadge
@@ -667,14 +715,14 @@ export function OptimizerClient() {
                               ),
                             })
                           }
-                          className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900"
+                          className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor={`batch-${idx}`}
-                          className="block text-xs font-medium text-slate-700"
+                          className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                         >
                           Batch %
                           <InferredBadge show={inferred.has("batchablePct")} />
@@ -693,7 +741,7 @@ export function OptimizerClient() {
                               ),
                             })
                           }
-                          className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900"
+                          className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                         />
                       </div>
                     </div>
@@ -707,7 +755,7 @@ export function OptimizerClient() {
             <button
               type="button"
               onClick={handleCalculate}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 active:scale-[0.99]"
             >
               Calculate Savings
             </button>
@@ -727,26 +775,26 @@ export function OptimizerClient() {
             <section
               id="save-report"
               aria-label="Save and Share Report"
-              className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+              className="scroll-mt-20 rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
             >
-              <h3 className="text-lg font-semibold text-slate-900">
+              <h3 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">
                 {priceDropOnly
                   ? "Get notified when model prices drop for your stack"
                   : "Save & Share This Report"}
               </h3>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                 We&apos;ll email you a permanent link and generate a clean
                 public URL (your email and company name are stripped from the
                 public page).
               </p>
 
               {savedReportUrl ? (
-                <div className="mt-4 space-y-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                  <p className="text-sm font-semibold text-emerald-950">
+                <div className="mt-4 space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/30 dark:bg-emerald-950/40">
+                  <p className="text-sm font-semibold text-emerald-950 dark:text-emerald-200">
                     Report saved! Share your public link:
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <code className="rounded bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-emerald-200">
+                    <code className="rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 ring-1 ring-emerald-200 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-emerald-500/30">
                       {typeof window !== "undefined"
                         ? `${window.location.origin}${savedReportUrl}`
                         : savedReportUrl}
@@ -754,7 +802,7 @@ export function OptimizerClient() {
                     <button
                       type="button"
                       onClick={handleCopyLink}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
                     >
                       {copied ? (
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -765,7 +813,7 @@ export function OptimizerClient() {
                     </button>
                     <a
                       href={savedReportUrl}
-                      className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
                     >
                       Open Report
                       <ExternalLink
@@ -783,7 +831,7 @@ export function OptimizerClient() {
                   <div>
                     <label
                       htmlFor="lead-email"
-                      className="block text-xs font-medium text-slate-700"
+                      className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                     >
                       Work Email *
                     </label>
@@ -794,13 +842,13 @@ export function OptimizerClient() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@company.com"
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                      className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="lead-company"
-                      className="block text-xs font-medium text-slate-700"
+                      className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                     >
                       Company Name (optional, stripped from public URL)
                     </label>
@@ -810,13 +858,13 @@ export function OptimizerClient() {
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
                       placeholder="Acme Labs"
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                      className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="lead-role"
-                      className="block text-xs font-medium text-slate-700"
+                      className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                     >
                       Role (optional)
                     </label>
@@ -826,13 +874,13 @@ export function OptimizerClient() {
                       value={role}
                       onChange={(e) => setRole(e.target.value)}
                       placeholder="CTO / Staff Engineer"
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                      className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="lead-spend"
-                      className="block text-xs font-medium text-slate-700"
+                      className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                     >
                       Monthly LLM Spend Band (optional)
                     </label>
@@ -840,7 +888,7 @@ export function OptimizerClient() {
                       id="lead-spend"
                       value={spendBand}
                       onChange={(e) => setSpendBand(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                      className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
                     >
                       <option value="<$500/mo">&lt;$500/mo</option>
                       <option value="$500–$1k/mo">$500–$1k/mo</option>
@@ -853,7 +901,7 @@ export function OptimizerClient() {
                   {leadError && (
                     <p
                       role="alert"
-                      className="text-sm font-medium text-rose-700 sm:col-span-2"
+                      className="text-sm font-medium text-rose-700 dark:text-rose-400 sm:col-span-2"
                     >
                       {leadError}
                     </p>
@@ -863,7 +911,7 @@ export function OptimizerClient() {
                     <button
                       type="submit"
                       disabled={leadLoading}
-                      className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                      className="rounded-xl bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
                     >
                       {leadLoading
                         ? "Generating Shareable Report..."
@@ -876,58 +924,106 @@ export function OptimizerClient() {
           </>
         )}
 
-        {/* Social Proof (Mocked) + FAQ */}
-        <section className="grid gap-6 border-t border-slate-200 pt-8 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
-              Mocked Social Proof (Sample Testimonials)
+        {/* Demo Video Section (before FAQ) */}
+        <section
+          id="demo-video"
+          aria-label="Product Walkthrough Demo"
+          className="scroll-mt-20 rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <PlayCircle
+                className="h-5 w-5 text-emerald-600 dark:text-emerald-400"
+                aria-hidden="true"
+              />
+              <div>
+                <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
+                  90-Second Product Walkthrough
+                </h2>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                  Watch plain-English intake, deterministic lever math, and
+                  shareable report generation end-to-end.
+                </p>
+              </div>
+            </div>
+            <a
+              href="https://www.youtube.com/watch?v=rSEUy0QNmqs"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            >
+              Watch on YouTube
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 dark:border-zinc-800">
+            <iframe
+              className="h-full w-full"
+              src="https://www.youtube.com/embed/rSEUy0QNmqs"
+              title="TokenLens by Meterline — Product Demo"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        </section>
+
+        {/* Social Proof (Mocked) + Interactive Accordion FAQ */}
+        <section className="grid gap-6 border-t border-zinc-200 pt-8 dark:border-zinc-800 md:grid-cols-12">
+          <div className="rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 md:col-span-5">
+            <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+              Mocked Social Proof (Sample Testimonial)
             </span>
-            <blockquote className="mt-3 text-sm text-slate-700">
+            <blockquote className="mt-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
               &ldquo;We were sending 300k classification calls a month to GPT-4o
               just because we set it up at launch. TokenLens showed us $3,400/mo
               in immediate savings without touching our core chat quality.&rdquo;
             </blockquote>
-            <p className="mt-2 text-xs font-semibold text-slate-900">
+            <p className="mt-3 text-xs font-semibold text-zinc-950 dark:text-zinc-100">
               — Engineering Lead, Series A B2B SaaS (mocked example)
             </p>
           </div>
 
-          <div id="faq" className="space-y-4">
-            <h2 className="text-lg font-semibold text-slate-900">
+          <div id="faq" className="scroll-mt-20 space-y-3 md:col-span-7">
+            <h2 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">
               Frequently Asked Questions
             </h2>
-            <dl className="space-y-3 text-sm">
-              <div>
-                <dt className="font-semibold text-slate-900">
-                  Is my data stored?
-                </dt>
-                <dd className="text-slate-600">
-                  Your form stays in your browser&apos;s localStorage. We only
-                  store a report in Supabase if you explicitly submit your email
-                  to generate a shareable link—and public URLs strip your email
-                  and company name.
-                </dd>
-              </div>
-              <div>
-                <dt className="font-semibold text-slate-900">
-                  How accurate is this?
-                </dt>
-                <dd className="text-slate-600">
-                  All math is 100% deterministic using published per-token list
-                  prices, real cache-hit/batch multipliers, and sequential
-                  non-overlapping levers verified in our test suite.
-                </dd>
-              </div>
-              <div>
-                <dt className="font-semibold text-slate-900">
-                  Where is AI used?
-                </dt>
-                <dd className="text-slate-600">
-                  Only in the optional plain-English parser (Groq Llama 3.3
-                  70B). You can turn it off or use the manual form at any time.
-                </dd>
-              </div>
-            </dl>
+            <div className="divide-y divide-zinc-200 rounded-2xl border border-zinc-200/90 bg-white shadow-2xs dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={item.q}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50/80 dark:text-zinc-100 dark:hover:bg-zinc-800/50"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 dark:text-zinc-400 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <div
+                      className={`grid transition-all duration-200 ease-out ${
+                        isOpen
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <p className="px-5 pb-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                          {item.a}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       </main>
