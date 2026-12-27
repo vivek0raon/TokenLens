@@ -36,8 +36,15 @@
 **Tomorrow:** Deploy to Vercel, run Lighthouse mobile audit (target Perf ≥85, A11y ≥90, BP ≥90), record demo video + screenshots, and log 3 real customer conversations in `CUSTOMER_CONVERSATIONS.md`.
 
 ## Day 6 — 2026-12-26
-**Hours worked:** 1.5
-**Shipped today:** Added `src/app/icon.tsx` (`32x32` PNG favicon via `next/og`), fixed a Satori runtime crash in `src/app/r/[id]/opengraph-image.tsx`, deployed to Vercel (`https://tokenlens-os8g.vercel.app`), and updated `/api/intake` from retired `llama-3.3-70b-versatile` to `openai/gpt-oss-120b` (with 404 fallback chain) after catching a live 404 on Groq in Vercel logs.
-**Learned:** `next build` alone does not catch Satori's runtime `display: flex` child-node constraint in `ImageResponse`—only hitting `/r/[id]/opengraph-image` against a running production server caught it.
-**Stuck on:** Live deployment URL, 3 screenshots/demo video in `README.md`, and 3 real customer interviews in `CUSTOMER_CONVERSATIONS.md` still need manual completion with live Vercel/Supabase/Resend keys and real user calls.
-**Tomorrow:** Finalize Vercel + Supabase deployment, record screenshots/demo, and complete the 3 real customer conversations before submission.
+**Hours worked:** 3.0
+**Shipped today:** Added `src/app/icon.tsx` (`32x32` PNG favicon via `next/og`), fixed a Satori runtime crash in `src/app/r/[id]/opengraph-image.tsx`, deployed live to Vercel (`https://tokenlens-gray.vercel.app`), migrated `/api/intake` from retired `llama-3.3-70b-versatile` to `openai/gpt-oss-120b` (with 404 fallback chain), upgraded the dashboard UI with segmented tick-bar meters and 12-month spend bars, and captured 3 1080p screenshots (`docs/screenshots/`) + Playwright demo recording.
+**Learned:** `next build` alone does not catch Satori's runtime `display: flex` child-node constraint in `ImageResponse`—only hitting `/r/[id]/opengraph-image` against a running production server caught it. Also verified Groq model deprecations require a fallback model list.
+**Stuck on:** 3 real customer interviews in `CUSTOMER_CONVERSATIONS.md` and final Lighthouse mobile verification.
+**Tomorrow:** Upload final demo video to YouTube, polish UX (dark mode, plain-English summary, FAQ accordion), and complete customer conversations.
+
+## Day 7 — 2026-12-27
+**Hours worked:** 2.0
+**Shipped today:** Embedded the YouTube demo (`https://www.youtube.com/watch?v=rSEUy0QNmqs`) in both `README.md` (clickable thumbnail) and the app (lazy 16:9 iframe before FAQ), added a deterministic plain-English executive summary card to `ResultsView.tsx`, upgraded the FAQ to an interactive accordion, added staggered CSS graph/text animations with `prefers-reduced-motion`, and added persistent light/dark mode (`ThemeToggle.tsx`).
+**Learned:** Inline `<script>` theme initialization with `suppressHydrationWarning` prevents dark-mode flicker on SSR without hurting Lighthouse performance.
+**Stuck on:** Finalizing the 3 real user interviews in `CUSTOMER_CONVERSATIONS.md`.
+**Tomorrow:** Complete customer conversations and submit.
